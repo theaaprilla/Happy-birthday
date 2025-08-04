@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special Birthday Celebration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        .birthday-title {
+            font-family: 'Pacifico', cursive;
+            background: linear-gradient(to right, #ff6b6b, #ff8e53, #ff6b6b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .player-container {
+            perspective: 1000px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transition: all 0.3s ease;
+        }
+        
+        .player-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px -10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            height: 0;
+            overflow: hidden;
+            border-radius: 1rem;
+            background: #000;
+        }
+        
+        .video-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            background: linear-gradient(45deg, #111, #333);
+        }
+        
+        .player-controls {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 0 0 1rem 1rem;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary);
+            opacity: 0;
+            animation: confettiFall 5s ease-in-out infinite;
+            z-index: 1000;
+        }
+        
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .photo-memories {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .memory-card {
+            transition: all 0.3s ease;
+            transform-style: preserve-3d;
+        }
+        
+        .memory-card:hover {
+            transform: translateY(-10px) rotateY(10deg);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .gift-box {
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: all 0.3s ease;
+        }
+        
+        .gift-box:hover {
+            transform: translateY(-10px) rotateX(10deg) scale(1.05);
+        }
+        
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+        
+        .birthday-lyrics {
+            background: linear-gradient(135deg, rgba(255,107,107,0.1) 0%, rgba(78,205,196,0.1) 100%);
+            border-left: 4px solid var(--primary);
+        }
+    </style>
+</head>
+<body class="relative overflow-x-hidden">
+    <!-- Confetti elements will be added by JS -->
+    
+    <div class="container mx-auto px-4 py-12 max-w-6xl">
+        <header class="text-center mb-16 flex flex-col items-center">
+            <h1 class="birthday-title text-5xl md:text-7xl mb-6">Happy Birthday!</h1>
+            
+            <div class="w-24 h-24 rounded-full bg-gradient-to-r from-pink-500 to-yellow-500 flex items-center justify-center shadow-lg mb-6 floating-element">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            
+            <div class="relative group">
+                <div class="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg blur opacity-75 group-hover:opacity-100 transition duration-200"></div>
+                <div class="relative px-4 py-2 bg-white ring-1 ring-gray-900/5 rounded-lg">
+                    <p class="text-gray-800">Celebrating <span class="font-bold text-pink-600">another year</span> of wonderful you!</p>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Birthday Video Player -->
+        <section class="mb-20">
+            <div class="player-container max-w-4xl mx-auto bg-white rounded-xl overflow-hidden">
+                <div class="video-wrapper">
+                    <div class="video-placeholder">
+                        <div class="text-center p-6">
+                            <img 
+                                src="https://placehold.co/800x450" 
+                                alt="Birthday cake with candles and balloons animation background" 
+                                class="w-full h-full object-cover absolute inset-0 opacity-70"
+                            />
+                            <div class="relative z-10">
+                                <div class="w-20 h-20 bg-white bg-opacity-90 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-pink-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <h3 class="text-2xl font-bold text-white mb-2">Birthday Video Message</h3>
+                                <p class="text-white opacity-80">Click play to see your special message</p>
+                            </div>
+                        </div>
+                    </div>
+                    <video class="hidden absolute top-0 left-0 w-full h-full" id="birthdayVideo" preload="auto">
+                        <source src="VIDEO_SOURCE_URL" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+                <div class="player-controls p-4">
+                    <div class="flex items-center mb-2">
+                        <button id="playBtn" class="text-white mr-4 focus:outline-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </button>
+                        <div class="progress-bar flex-1 mr-4">
+                            <div class="progress" id="progressBar"></div>
+                        </div>
+                        <span class="text-white text-sm" id="timeDisplay">0:00 / 0:00</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Birthday Wishes -->
+        <section class="mb-20 text-center">
+            <h2 class="text-3xl font-bold mb-8 relative inline-block">
+                <span class="relative z-10 px-4">Special Wishes For You</span>
+                <span class="absolute bottom-0 left-0 w-full h-2 bg-yellow-200 opacity-60 -z-0" style="transform: translateY(-5px);"></span>
+            </h2>
+            
+            <div class="birthday-lyrics p-6 rounded-lg mb-8 text-left">
+                <p class="text-lg italic mb-4">"Another year of beautiful moments,</p>
+                <p class="text-lg italic mb-4">Another year of joy and cheer,</p>
+                <p class="text-lg italic mb-4">May all your dreams keep coming true,</p>
+                <p class="text-lg italic">And happiness surround you all year through!"</p>
+            </div>
+            
+            <div class="max-w-2xl mx-auto">
+                <p class="text-gray-700 mb-6">On your special day, we want you to know how much you mean to all of us. Your kindness, warmth, and wonderful spirit make the world a better place. May this year bring you endless joy, good health, and all the success you deserve!</p>
+            </div>
+        </section>
+        
+        <!-- Photo Memories -->
+        <section class="mb-20">
+            <h2 class="text-3xl font-bold text-center mb-8">Sweet Memories</h2>
+            
+            <div class="photo-memories">
+                <div class="memory-card bg-white rounded-xl overflow-hidden shadow-md">
+                    <img 
+                        src="https://placehold.co/600x400" 
+                        alt="Birthday celebration with cake and balloons from last year" 
+                        class="w-full h-48 object-cover"
+                    />
+                    <div class="p-4">
+                        <h3 class="font-bold">Last Year's Celebration</h3>
+                        <p class="text-gray-600 text-sm">Such wonderful memories!</p>
+                    </div>
+                </div>
+                
+                <div class="memory-card bg-white rounded-xl overflow-hidden shadow-md">
+                    <img 
+                        src="https://placehold.co/600x400" 
+                        alt="Group photo with friends smiling at a party" 
+                        class="w-full h-48 object-cover"
+                    />
+                    <div class="p-4">
+                        <h3 class="font-bold">With Friends</h3>
+                        <p class="text-gray-600 text-sm">Good times together</p>
+                    </div>
+                </div>
+                
+                <div class="memory-card bg-white rounded-xl overflow-hidden shadow-md">
+                    <img 
+                        src="https://placehold.co/600x400" 
+                        alt="Candlelight dinner in a fine restaurant" 
+                        class="w-full h-48 object-cover"
+                    />
+                    <div class="p-4">
+                        <h3 class="font-bold">Special Dinner</h3>
+                        <p class="text-gray-600 text-sm">A night to remember</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Birthday Gift Section -->
+        <section class="text-center mb-16">
+            <h2 class="text-3xl font-bold mb-8">Your Gift Awaits</h2>
+            
+            <div class="max-w-xs mx-auto">
+                <div class="gift-box mx-auto mb-6" id="giftBox">
+                    <img 
+                        src="https://placehold.co/300x200" 
+                        alt="Red gift box with golden ribbon ready to be opened" 
+                        class="w-full rounded-lg shadow-xl"
+                    />
+                </div>
+                
+                <button id="openGiftBtn" class="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-medium rounded-full shadow-lg hover:opacity-90 transition transform hover:scale-105">
+                    Open Your Gift
+                </button>
+                
+                <div id="giftMessage" class="mt-6 bg-white p-6 rounded-lg shadow-md hidden">
+                    <h3 class="text-xl font-bold text-pink-600 mb-2">Surprise!</h3>
+                    <p>Your real gift is all the love and appreciation from those who care about you!</p>
+                    <p class="mt-2 text-sm text-gray-600">(And maybe a little something extra in person 😊)</p>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <footer class="py-8 text-center bg-gray-100">
+        <p class="text-gray-600">Made with ❤️ for your special day</p>
+        <p class="text-gray-500 text-sm mt-2">© 2023 Birthday Celebrations</p>
+    </footer>
+    
+    <script>
+        // Confetti effect
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#6b5b95', '#88d8b0'];
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                confetti.style.width = (Math.random() * 10 + 5) + 'px';
+                confetti.style.height = (Math.random() * 10 + 5) + 'px';
+                confetti.style.animationDelay = Math.random() * 5 + 's';
+                
+                document.body.appendChild(confetti);
+                
+                // Remove confetti after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, 7000);
+            }
+        }
+        
+        // Video player functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const video = document.getElementById('birthdayVideo');
+            const playBtn = document.getElementById('playBtn');
+            const progressBar = document.getElementById('progressBar');
+            const timeDisplay = document.getElementById('timeDisplay');
+            const videoPlaceholder = document.querySelector('.video-placeholder');
+            
+            // Play/Pause button
+            playBtn.addEventListener('click', function() {
+                if (video.paused) {
+                    video.classList.remove('hidden');
+                    videoPlaceholder.classList.add('hidden');
+                    video.play();
+                    playBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    `;
+                    
+                    // Create confetti when video starts
+                    createConfetti();
+                } else {
+                    video.pause();
+                    playBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    `;
+                }
+            });
+            
+            // Update progress bar
+            video.addEventListener('timeupdate', function() {
+                const progress = (video.currentTime / video.duration) * 100;
+                progressBar.style.width = progress + '%';
+                
+                // Update time display
+                const currentMins = Math.floor(video.currentTime / 60);
+                const currentSecs = Math.floor(video.currentTime % 60).toString().padStart(2, '0');
+                const durationMins = Math.floor(video.duration / 60);
+                const durationSecs = Math.floor(video.duration % 60).toString().padStart(2, '0');
+                
+                timeDisplay.textContent = `${currentMins}:${currentSecs} / ${durationMins}:${durationSecs}`;
+            });
+            
+            // Click on progress bar to seek
+            progressBar.parentElement.addEventListener('click', function(e) {
+                const pos = (e.pageX - this.getBoundingClientRect().left) / this.offsetWidth;
+                video.currentTime = pos * video.duration;
+            });
+            
+            // Gift box functionality
+            const giftBox = document.getElementById('giftBox');
+            const openGiftBtn = document.getElementById('openGiftBtn');
+            const giftMessage = document.getElementById('giftMessage');
+            
+            openGiftBtn.addEventListener('click', function() {
+                createConfetti();
+                giftBox.classList.add('animate-ping');
+                giftBox.style.transform = 'scale(1.2) rotate(10deg)';
+                
+                setTimeout(() => {
+                    giftBox.classList.remove('animate-ping');
+                    giftBox.style.transform = 'scale(1) rotate(0)';
+                    giftMessage.classList.remove('hidden');
+                }, 1000);
+            });
+            
+            // Initial confetti on page load
+            createConfetti();
+        });
+    </script>
+</body>
+</html>
